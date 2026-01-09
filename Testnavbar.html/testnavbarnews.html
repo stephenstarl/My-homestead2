@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>News - Grove Homestead</title>
+<link rel="stylesheet" href="./style.css">
+<style>
+/* Add a black background color to the top navigation */
+.topnav {
+background-color: #333;
+overflow: hidden;
+}
+/* Style the links inside the navigation bar */
+.topnav a {
+float: right;
+color: #f2f2f2;
+text-align: center;
+padding: 14px 16px;
+text-decoration: none;
+font-size: 17px;
+}
+/* Change the color of links on hover */
+.topnav a:hover {
+background-color: #ddd;
+color: black;
+}
+/* Add a color to the active/current link */
+.topnav a.active {
+background-color: #04AA6D;
+color: white;
+}
+/* navbar layout and circular avatar (flex-based) */
+.topnav{background-color:#333;display:flex;align-items:center;gap:12px;padding:8px 12px}
+.topnav a{color:#222;text-align:center;padding:10px 14px;text-decoration:none;font-size:17px;float:none}
+.topnav a:hover{background-color:#ddd;color:black}
+.topnav a.active{background-color:#04AA6D;color:white}
+.nav-links{display:flex;gap:6px;align-items:center}
+.avatar-area{flex:1;display:flex;justify-content:flex-end;align-items:center}
+/* place avatar inside a white pane on the right */
+.avatar-area .avatar-wrap{background:rgba(255,255,255,0.95);padding:8px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,0.08);display:inline-flex;align-items:center;justify-content:center}
+.avatar{width:96px;height:96px;border-radius:50%;object-fit:cover;margin-left:12px;border:2px solid rgba(0,0,0,0.06);box-shadow:0 2px 6px rgba(0,0,0,0.12);display:block}
+@media (max-width:520px){.avatar{width:56px;height:56px;margin-left:8px;padding:0}.topnav{padding:6px}}
+
+/* Make login / signup buttons white with green text */
+#openLogin, #openSignup, .btn-login {
+  background: #fff;
+  color: #04AA6D;
+  border: 1px solid #ddd;
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+#openLogin:hover, #openSignup:hover, .btn-login:hover {
+  background: #f6f6f6;
+}
+
+/* user info and modals */
+.user-name{font-weight:600;color:#222;margin-right:8px}
+.user-info{display:flex;align-items:center;gap:8px}
+.small{background:transparent;border:1px solid #bbb;padding:6px 8px;border-radius:6px;cursor:pointer}
+
+.modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;visibility:hidden;opacity:0;transition:opacity .18s ease,visibility .18s}
+.modal.open{visibility:visible;opacity:1}
+.modal .panel{width:100%;max-width:420px;background:#fff;border-radius:10px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,0.2)}
+.modal h3{margin:0 0 10px}
+.modal .modal-close{position:absolute;top:18px;right:18px;background:#eee;border-radius:6px;padding:4px 8px;cursor:pointer}
+.modal form{display:flex;flex-direction:column;gap:8px}
+.modal label{font-size:13px}
+.msg{min-height:18px;font-size:13px}
+
+/* user info and modals */
+.user-name{font-weight:600;color:#222;margin-right:8px}
+.user-info{display:flex;align-items:center;gap:8px}
+.small{background:transparent;border:1px solid #bbb;padding:6px 8px;border-radius:6px;cursor:pointer}
+
+.modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;visibility:hidden;opacity:0;transition:opacity .18s ease,visibility .18s}
+.modal.open{visibility:visible;opacity:1}
+.modal .panel{width:100%;max-width:420px;background:rgba(255,255,255,0.97);border-radius:10px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,0.2)}
+.panel, .modal .panel{background:rgba(255,255,255,0.95)}
+.modal h3{margin:0 0 10px}
+.modal .modal-close{position:absolute;top:18px;right:18px;background:#eee;border-radius:6px;padding:4px 8px;cursor:pointer}
+.modal form{display:flex;flex-direction:column;gap:8px}
+.modal label{font-size:13px}
+.msg{min-height:18px;font-size:13px}
+</style>
+<style>
+/* Full-page Patterson coat-of-arms background — using OIP.webp with clarity and full visibility */
+body{
+  background-image: 
+    linear-gradient(rgba(255,255,255,0.15), rgba(255,255,255,0.15)),
+    url('./Finished Code/assets/Dome Stead Pretty Pic.jpg');
+  background-size: auto;
+  background-position: center;
+  background-attachment: fixed;
+  background-color: #f5f5f5;
+  background-repeat: no-repeat;
+  color: #222;
+  margin:0;
+  padding:0;
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial;
+  min-height: 100vh;
+}
+
+/* Responsive background sizing for smaller screens */
+@media (max-width: 1024px){
+  body{
+    background-attachment: scroll;
+    background-size: contain;
+    background-position: center;
+  }
+}
+
+@media (max-width: 768px){
+  body{
+    background-size: contain;
+    background-position: center top;
+  }
+}
+
+/* Ensure content sits on opaque white panels for readability */
+main, .page, .panel, .topnav, .avatar-area .avatar-wrap{background-clip:padding-box}
+.topnav, .panel, .modal .panel{background:rgba(255,255,255,0.97)}
+.avatar-area .avatar-wrap{background:rgba(255,255,255,0.98)}
+</style>
+</head>
+<body>
+<div class="topnav">
+  <div class="nav-links">
+    <a href="./testnavbar.html">Home</a>
+    <a class="active" href="./testnavbarnews.html">News</a>
+    <a href="./testnavbarcontactus.html">Contact</a>
+    <a href="./testnavbarabout.html">About</a>
+    <a href="./testnavbarorders.html">Orders</a>
+    <a href="./testnavbaraccount.html">Account</a>
+    <a href="./testnavbarhistory.html">History</a>
+  </div>
+    <div class="avatar-area">
+      <div class="avatar-wrap">
+        <img class="avatar" src="Assets/Dome Stead Pretty Pic.jpg" alt="Grove Homestead" loading="lazy">
+      </div>
+    </div>
+</div>
+
+<main style="max-width:900px;margin:40px auto;padding:20px">
+  <h1>Latest News</h1>
+  <h2>Grove Homestead Updates</h2>
+  
+  <div class="panel" style="margin:20px 0;padding:20px">
+      <div class="panel" style="margin:20px 0;padding:20px">
+        <h3>The 2025-2026 Ohio Deer Hunting Season</h3>
+        <p><em>Posted on January 1, 2026</em></p>
+        <p>The 2025-2026 deer hunting season in Ohio begins with the archery season on September 27, 2025, and runs through February 1, 2026, with a statewide bag limit of six deer, of which only one may be antlered.<br>
+        The youth gun season is held on November 22–23, 2025, followed by the main gun season on December 1–7 and December 20–21, 2025.<br>
+        The muzzleloader season takes place from January 3 to January 6, 2026.<br>
+        In areas affected by chronic wasting disease (CWD), such as Hardin, Marion, and Wyandot counties, an early archery season runs from September 13 to February 1, 2026, and an early gun season occurs from October 11 to October 13, 2025.<br>
+        Additionally, due to an outbreak of Epizootic Hemorrhagic Disease (EHD), bag limits have been reduced in Athens, Meigs, Morgan, and Washington counties, with limits set at one deer in Athens, Meigs, and Washington counties, and two in Morgan County, effective from December 1, 2025.<br>
+        Hunters must adhere to county-specific bag limits and use valid licenses and permits as required by the Ohio Department of Natural Resources (ODNR).</p>
+      </div>
+    <h3>Spring Harvest Season Begins!</h3>
+    <p><em>Posted on December 5, 2025</em></p>
+    <p>We're excited to announce the start of our spring harvest season. Our microgreens are thriving, and we have fresh honey available for purchase.</p>
+  </div>
+
+  <div class="panel" style="margin:20px 0;padding:20px">
+    <h3>New Beehive Installation</h3>
+    <p><em>Posted on November 20, 2025</em></p>
+    <p>We've installed two new hives this month to expand our honey production. The bees are settling in beautifully and we expect a bumper crop this season.</p>
+  </div>
+
+  <div class="panel" style="margin:20px 0;padding:20px">
+    <h3>Farm Tour Dates Available</h3>
+    <p><em>Posted on November 10, 2025</em></p>
+    <p>We're now offering guided tours of Grove Homestead! Come learn about sustainable farming, beekeeping, and microgreens. Contact us for booking details.</p>
+  </div>
+</main>
+
+  <!-- Signup modal -->
+  <div id="signupModal" class="modal" aria-hidden="true">
+    <div class="panel">
+      <button class="modal-close">✕</button>
+      <h3>Create account</h3>
+      <form id="signupForm">
+        <label>Name (optional)</label>
+        <input name="name" type="text" placeholder="Full name">
+        <label for="signupEmail">Email</label>
+        <input id="signupEmail" name="email" type="email" placeholder="you@example.com" required>
+        <small id="signupEmailFeedback" style="color:#a00;font-size:12px;display:block;margin-top:4px" aria-live="polite"></small>
+        <label for="signupPassword">Password</label>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input id="signupPassword" name="password" type="password" placeholder="Choose a password" required style="flex:1">
+          <button type="button" class="toggle-pw" data-target="signupPassword">Show</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <small id="signupStrength" aria-live="polite">Too short</small>
+          <small style="color:#666;font-size:12px">Min 8 chars</small>
+        </div>
+        <div class="msg" id="signupMsg"></div>
+        <div style="display:flex;gap:8px;margin-top:8px;justify-content:flex-end">
+          <button type="submit" class="small">Create</button>
+          <button type="button" class="modal-close">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Login modal -->
+  <div id="loginModal" class="modal" aria-hidden="true">
+    <div class="panel">
+      <button class="modal-close">✕</button>
+      <h3>Sign in</h3>
+      <form id="loginForm">
+        <label for="loginEmail">Email</label>
+        <input id="loginEmail" name="email" type="email" placeholder="you@example.com" required>
+        <label for="loginPassword">Password</label>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input id="loginPassword" name="password" type="password" placeholder="Password" required style="flex:1">
+          <button type="button" class="toggle-pw" data-target="loginPassword">Show</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <small id="loginStrength" aria-live="polite">Too short</small>
+        </div>
+        <div class="msg" id="loginMsg"></div>
+        <div style="display:flex;gap:8px;margin-top:8px;justify-content:flex-end">
+          <button type="submit" class="small">Sign in</button>
+          <button type="button" class="small" onclick="cancelLoginModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div style="margin-top:18px;text-align:center">
+    <button id="openLogin" class="small">Log In</button>
+    <button id="openSignup" class="small">Sign Up</button>
+    <button id="btnLogout" class="small" style="display:none">Logout</button>
+  </div>
+
+<script>
+function cancelLoginModal() {
+  document.getElementById('loginModal').classList.remove('open');
+  document.getElementById('loginModal').setAttribute('aria-hidden', 'true');
+}
+</script>
+</body>
+<script src="./auth.js"></script>
+<script>
+// Open login/signup modals when buttons are clicked
+document.getElementById('openLogin').onclick = function() {
+  document.getElementById('loginModal').classList.add('open');
+  document.getElementById('loginModal').setAttribute('aria-hidden', 'false');
+};
+document.getElementById('openSignup').onclick = function() {
+  document.getElementById('signupModal').classList.add('open');
+  document.getElementById('signupModal').setAttribute('aria-hidden', 'false');
+};
+</script>
+<script>
+// Unified modal logic: open, close, click-outside-to-close
+function closeModal(modal) {
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden', 'true');
+}
+document.querySelectorAll('.modal').forEach(modal => {
+  modal.addEventListener('mousedown', function(e) {
+    if (e.target === modal) closeModal(modal);
+  });
+});
+document.getElementById('openLogin').onclick = function() {
+  const modal = document.getElementById('loginModal');
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+};
+document.getElementById('openSignup').onclick = function() {
+  const modal = document.getElementById('signupModal');
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+};
+document.querySelectorAll('.modal-close').forEach(btn => {
+  btn.onclick = function() {
+    closeModal(btn.closest('.modal'));
+  };
+});
+</script>
+<footer style="text-align:center;padding:20px;color:#666">Copyright 2025 Grove Homestead</footer>
+</html>

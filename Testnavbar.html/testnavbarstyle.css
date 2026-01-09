@@ -1,0 +1,66 @@
+/* Centralized site styles for Grove Homestead */
+/* Body + background */
+body{
+  background-image: linear-gradient(rgba(255,255,255,0.15), rgba(255,255,255,0.15)), url('assets/Dome Stead Pretty Pic.jpg');
+  background-size: auto;
+  background-position: center;
+  background-attachment: fixed;
+  background-color: #f5f5f5;
+  background-repeat: no-repeat;
+  color: #222;
+  margin:0;
+  padding:0;
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial;
+  min-height: 100vh;
+}
+@media (max-width: 1024px){
+  body{background-attachment: scroll;background-size: contain;background-position: center}
+}
+@media (max-width: 768px){
+  body{background-size: contain;background-position: center top}
+}
+
+/* Top navigation (shared) */
+.topnav{background-color:#333;display:flex;align-items:center;gap:12px;padding:8px 12px;background:rgba(255,255,255,0.88);box-shadow:0 6px 18px rgba(0,0,0,0.06);backdrop-filter: blur(4px)}
+.topnav a{color:#222;text-align:center;padding:10px 14px;text-decoration:none;font-size:17px}
+.topnav a:hover{background-color:#f0f0f0;color:#000}
+.topnav a.active{background-color:#04AA6D;color:white}
+.nav-links{display:flex;gap:6px;align-items:center}
+.avatar-area{flex:1;display:flex;justify-content:flex-end;align-items:center}
+.avatar-area .avatar-wrap{background:rgba(255,255,255,0.95);padding:8px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,0.08);display:inline-flex;align-items:center;justify-content:center}
+.avatar{width:96px;height:96px;border-radius:50%;object-fit:cover;margin-left:12px;border:2px solid rgba(0,0,0,0.06);box-shadow:0 2px 6px rgba(0,0,0,0.12);display:block}
+@media (max-width:520px){.avatar{width:56px;height:56px;margin-left:8px;padding:0}.topnav{padding:6px}}
+
+/* Buttons and small helpers */
+.small{background:transparent;border:1px solid #bbb;padding:6px 8px;border-radius:6px;cursor:pointer}
+#openLogin, #openSignup, .btn-login {background:#fff;color:#04AA6D;border:1px solid #ddd;padding:8px 12px;border-radius:6px}
+#openLogin:hover,#openSignup:hover,.btn-login:hover{background:#f6f6f6}
+
+/* User info */
+.user-name{font-weight:600;color:#222;margin-right:8px}
+.user-info{display:flex;align-items:center;gap:8px}
+
+/* Modal panels */
+.modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;visibility:hidden;opacity:0;transition:opacity .18s ease,visibility .18s}
+.modal.open{visibility:visible;opacity:1}
+.modal .panel{width:100%;max-width:420px;background:rgba(255,255,255,0.97);border-radius:10px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,0.2)}
+.modal h3{margin:0 0 10px}
+.modal .modal-close{position:absolute;top:18px;right:18px;background:#eee;border-radius:6px;padding:4px 8px;cursor:pointer}
+.modal form{display:flex;flex-direction:column;gap:8px}
+.modal label{font-size:13px}
+.msg{min-height:18px;font-size:13px}
+
+/* Panels and general content */
+.panel, main, .page, .avatar-area .avatar-wrap{background-clip:padding-box}
+.topnav, .panel, .modal .panel{background:rgba(255,255,255,0.97)}
+.avatar-area .avatar-wrap{background:rgba(255,255,255,0.98)}
+
+/* Medallion */
+.medallion-wrap{display:flex;justify-content:center;margin:14px 0}
+.medallion{width:480px;height:480px;display:block}
+.medallion text{fill:#1f2937;letter-spacing:1px}
+.medallion .crest-border{stroke:#b68f2f;stroke-width:6;fill:none}
+.medallion .crest-inner{stroke:rgba(0,0,0,0.06);stroke-width:2;fill:none}
+
+/* Utility footer */
+footer{color:#666;text-align:center;padding:18px}

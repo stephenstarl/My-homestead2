@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Orders - Grove Homestead</title>
+<link rel="stylesheet" href="./style.css">
+<style>
+/* navbar */
+.topnav {background-color:#333;display:flex;align-items:center;gap:12px;padding:8px 12px}
+.topnav a{color:#222;text-align:center;padding:10px 14px;text-decoration:none;font-size:17px;float:none}
+.topnav a:hover{background-color:#ddd;color:black}
+.topnav a.active{background-color:#04AA6D;color:white}
+.nav-links{display:flex;gap:6px;align-items:center}
+.avatar-area{flex:1;display:flex;justify-content:flex-end;align-items:center}
+.avatar-area .avatar-wrap{background:rgba(255,255,255,0.95);padding:8px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,0.08);display:inline-flex;align-items:center;justify-content:center}
+.avatar{width:96px;height:96px;border-radius:50%;object-fit:cover;margin-left:12px;border:2px solid rgba(0,0,0,0.06);box-shadow:0 2px 6px rgba(0,0,0,0.12);display:block}
+@media (max-width:520px){.avatar{width:56px;height:56px;margin-left:8px;padding:0}.topnav{padding:6px}}
+
+/* Make login / signup buttons white with green text */
+#openLogin, #openSignup, .btn-login {
+  background: #fff;
+  color: #04AA6D;
+  border: 1px solid #ddd;
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+#openLogin:hover, #openSignup:hover, .btn-login:hover {
+  background: #f6f6f6;
+}
+
+/* user info and auth */
+.user-name{font-weight:600;color:#222;margin-right:8px}
+.user-info{display:flex;align-items:center;gap:8px}
+.small{background:transparent;border:1px solid #bbb;padding:6px 8px;border-radius:6px;cursor:pointer}
+
+.modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;visibility:hidden;opacity:0;transition:opacity .18s ease,visibility .18s}
+.modal.open{visibility:visible;opacity:1}
+.modal .panel{width:100%;max-width:420px;background:rgba(255,255,255,0.97);border-radius:10px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,0.2)}
+.panel, .modal .panel{background:rgba(255,255,255,0.95)}
+.modal h3{margin:0 0 10px}
+.modal .modal-close{position:absolute;top:18px;right:18px;background:#eee;border-radius:6px;padding:4px 8px;cursor:pointer}
+.modal form{display:flex;flex-direction:column;gap:8px}
+.modal label{font-size:13px}
+.msg{min-height:18px;font-size:13px}
+
+/* background */
+body{
+  background-image: 
+    linear-gradient(rgba(255,255,255,0.15), rgba(255,255,255,0.15)),
+    url('./Finished Code/assets/Dome Stead Pretty Pic.jpg');
+  background-size: auto;
+  background-position: center;
+  background-attachment: fixed;
+  background-color: #f5f5f5;
+  background-repeat: no-repeat;
+  color: #222;
+  margin:0;
+  padding:0;
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial;
+  min-height: 100vh;
+}
+
+@media (max-width: 1024px){
+  body{
+    background-attachment: scroll;
+    background-size: contain;
+    background-position: center;
+  }
+}
+
+@media (max-width: 768px){
+  body{
+    background-size: contain;
+    background-position: center top;
+  }
+}
+
+main, .page, .panel, .topnav, .avatar-area .avatar-wrap{background-clip:padding-box}
+.topnav, .panel, .modal .panel{background:rgba(255,255,255,0.97)}
+.avatar-area .avatar-wrap{background:rgba(255,255,255,0.98)}
+
+/* orders page styles */
+.product{border:1px solid #ddd;border-radius:8px;padding:16px;margin:12px 0;background:#f9f9f9}
+.product-name{font-weight:600;font-size:18px;margin-bottom:8px}
+.product-price{color:#04AA6D;font-weight:600;font-size:16px;margin-bottom:12px}
+.product-qty{display:flex;align-items:center;gap:8px;margin:12px 0}
+.product-qty input{width:60px;padding:6px}
+.btn-add{background:#04AA6D;color:white;border:none;padding:8px 16px;border-radius:6px;cursor:pointer}
+.btn-add:hover{background:#038a52}
+
+.cart-section{background:rgba(255,255,255,0.97);border-radius:10px;padding:20px;margin:20px 0;box-shadow:0 4px 12px rgba(0,0,0,0.08)}
+.cart-item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #eee}
+.cart-item:last-child{border-bottom:none}
+.cart-item-name{font-weight:600}
+.cart-item-price{color:#04AA6D;font-weight:600}
+.btn-remove{background:#e74c3c;color:white;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:12px}
+.btn-remove:hover{background:#c0392b}
+
+.cart-total{text-align:right;margin:20px 0;padding:12px 0;border-top:2px solid #04AA6D;font-size:18px;font-weight:600}
+.btn-checkout{background:#04AA6D;color:white;border:none;padding:12px 24px;border-radius:6px;cursor:pointer;font-size:16px;width:100%;margin-top:12px}
+.btn-checkout:hover{background:#038a52}
+.btn-checkout:disabled{background:#ccc;cursor:not-allowed}
+</style>
+<style>
+/* Cart sidebar styles */
+#cartSidebar {
+  position: fixed;
+  top: 80px;
+  right: 24px;
+  width: 260px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.13);
+  padding: 18px 18px 12px 18px;
+  z-index: 1000;
+  border: 1px solid #eee;
+  font-size: 16px;
+  min-height: 80px;
+  display: none;
+}
+#cartSidebar.active { display: block; }
+#cartSidebar h3 { margin-top: 0; font-size: 18px; }
+#cartSidebar .cart-summary { margin: 10px 0; }
+#cartSidebar .cart-total { font-weight: bold; font-size: 18px; }
+
+/* Popup message */
+#cartPopup {
+  position: fixed;
+  top: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #222;
+  color: #fff;
+  padding: 14px 32px;
+  border-radius: 8px;
+  font-size: 18px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2000;
+  transition: opacity 0.3s;
+}
+#cartPopup.show { opacity: 1; pointer-events: auto; }
+</style>
+<!-- Cart Sidebar -->
+<div id="cartSidebar">
+  <h3>Your Cart</h3>
+  <div class="cart-summary">
+    <span id="cartCount">0</span> item(s)<br>
+    Total: $<span id="cartTotal">0.00</span>
+  </div>
+  <button id="checkoutBtn" class="btn-checkout" style="margin-top:16px;width:100%;box-sizing:border-box;display:inline-block;text-align:center;">Proceed to Checkout</button>
+  <button id="emptyCartBtn" class="btn-checkout" style="margin-top:8px;background:#e74c3c;">Empty Cart</button>
+</main>
+
+<script>
+// Require login to proceed to checkout
+document.getElementById('checkoutBtn').onclick = function() {
+  const isLoggedIn = window.localStorage.getItem('userLoggedIn') === 'true';
+  if (isLoggedIn) {
+    window.location.href = 'testnavbarcheckout.html';
+  } else {
+    document.getElementById('loginModal').classList.add('open');
+    document.getElementById('loginModal').setAttribute('aria-hidden', 'false');
+  }
+};
+
+// Empty cart logic
+document.getElementById('emptyCartBtn').onclick = function() {
+  cart.count = 0;
+  cart.total = 0;
+  updateCartSidebar();
+  const popup = document.getElementById('cartPopup');
+  popup.textContent = 'The cart is now empty';
+  showCartPopup();
+  setTimeout(() => { popup.textContent = 'Item added to cart!'; }, 1500);
+};
+<script>
+// Bed & Breakfast Proceed to Checkout logic
+document.getElementById('bnbCheckoutBtn').addEventListener('click', function() {
+  const dateInput = document.getElementById('bnbDate');
+  const guestsInput = document.getElementById('bnbGuests');
+  const nightsInput = document.getElementById('bnbNights');
+  const dateStr = dateInput.value;
+  const guests = parseInt(guestsInput.value, 10) || 1;
+  const nights = parseInt(nightsInput.value, 10) || 1;
+  if (!dateStr) return;
+  const dateObj = new Date(dateStr);
+  const isDeer = dateObj >= new Date('2025-09-27') && dateObj <= new Date('2026-02-01');
+  const pricePerNight = isDeer ? 49.50 : 99.00;
+  const totalPrice = pricePerNight * guests * nights;
+  // Load bookings
+  let bnbBookings = JSON.parse(localStorage.getItem('bnbBookings') || '{}');
+  // Check all nights for slot availability
+  for (let i = 0; i < nights; i++) {
+    const d = new Date(dateObj);
+    d.setDate(d.getDate() + i);
+    const dStr = d.toISOString().slice(0, 10);
+    const booked = bnbBookings[dStr] || 0;
+    if (booked + guests > 4) {
+      alert('Sorry, not enough slots for one or more nights.');
+      return;
+    }
+  }
+  // Require login to proceed
+  const isLoggedIn = window.localStorage.getItem('userLoggedIn') === 'true';
+  if (isLoggedIn) {
+    // Add booking for all nights
+    for (let i = 0; i < nights; i++) {
+      const d = new Date(dateObj);
+      d.setDate(d.getDate() + i);
+      const dStr = d.toISOString().slice(0, 10);
+      bnbBookings[dStr] = (bnbBookings[dStr] || 0) + guests;
+    }
+    localStorage.setItem('bnbBookings', JSON.stringify(bnbBookings));
+    // Add to cart (overwrite any previous BnB booking for simplicity)
+    let cart = JSON.parse(localStorage.getItem('cart') || '{}');
+    cart['bnb-package'] = {
+      name: `Bed & Breakfast (${dateStr}, ${guests} guest${guests>1?'s':''}, ${nights} night${nights>1?'s':''}${isDeer?' - 50% off!':''})`,
+      price: totalPrice,
+      qty: 1
+    };
+    localStorage.setItem('cart', JSON.stringify(cart));
+    window.location.href = 'testnavbarcheckout.html';
+  } else {
+    // Save pending BnB booking details to localStorage
+    localStorage.setItem('pendingBnbBooking', JSON.stringify({dateStr, guests, nights, isDeer, pricePerNight, totalPrice}));
+    document.getElementById('loginModal').classList.add('open');
+    document.getElementById('loginModal').setAttribute('aria-hidden', 'false');
+  }
+});
+</script>
+</main>
+
+<script>
+// Require login to proceed to checkout
+document.getElementById('checkoutBtn').onclick = function() {
+  // Simulate login check (replace with real auth check as needed)
+  const isLoggedIn = window.localStorage.getItem('userLoggedIn') === 'true';
+  if (isLoggedIn) {
+    window.location.href = 'testnavbarcheckout.html';
+  } else {
+    // Show login modal
+    document.getElementById('loginModal').classList.add('open');
+    document.getElementById('loginModal').setAttribute('aria-hidden', 'false');
+  }
+};
+</script>
+</div>
+
+<!-- Popup Message -->
+<div id="cartPopup">Item added to cart!</div>
+</head>
+<body>
+<div class="topnav">
+  <div class="nav-links">
+    <a href="./testnavbar.html">Home</a>
+    <a href="./testnavbarnews.html">News</a>
+    <a href="./testnavbarcontactus.html">Contact</a>
+    <a href="./testnavbarabout.html">About</a>
+    <a class="active" href="./testnavbarorders.html">Orders</a>
+    <a href="./testnavbaraccount.html">Account</a>
+    <a href="./testnavbarhistory.html">History</a>
+  </div>
+  <div class="avatar-area">
+    <div class="avatar-wrap">
+      <div id="userInfo" class="user-info"></div>
+      <img class="avatar" src="Assets/Dome Stead Pretty Pic.jpg" alt="Grove Homestead" loading="lazy">
+    </div>
+  </div>
+</div>
+
+<main style="max-width:900px;margin:40px auto;padding:20px">
+
+  <h1>Order Products</h1>
+  <p>Browse and order our premium products!</p>
+
+  <!-- Bed & Breakfast Orders Section -->
+  <div class="panel" style="margin:20px 0;padding:20px;background:#f6fff6">
+    <h2>Your Bed & Breakfast Bookings</h2>
+    <div id="bnbOrdersList" style="margin-top:10px"></div>
+  </div>
+<script>
+// Render Bed & Breakfast bookings as orders
+function renderBnbOrders() {
+  const bnbOrdersList = document.getElementById('bnbOrdersList');
+  let orders = [];
+  // Try to get from orders array (if checkout was completed)
+  const allOrders = JSON.parse(localStorage.getItem('orders') || '[]');
+  for (const order of allOrders) {
+    if (order.items && order.items.includes('Bed & Breakfast')) {
+      orders.push({
+        date: order.date,
+        user: order.user,
+        items: order.items,
+        total: order.total,
+        status: order.status
+      });
+    }
+  }
+  // Also check cart for pending BnB booking
+  const cart = JSON.parse(localStorage.getItem('cart') || '{}');
+  if (cart['bnb-package']) {
+    orders.push({
+      date: '(In Cart)',
+      user: (JSON.parse(localStorage.getItem('currentUser') || 'null') || {}).email || 'Guest',
+      items: cart['bnb-package'].name,
+      total: cart['bnb-package'].price.toFixed(2),
+      status: 'In Cart'
+    });
+  }
+  if (orders.length === 0) {
+    bnbOrdersList.innerHTML = '<em>No Bed & Breakfast bookings found.</em>';
+    return;
+  }
+  let html = '<ul style="list-style:none;padding:0">';
+  for (const order of orders) {
+    html += `<li style="margin-bottom:14px;padding:10px 0;border-bottom:1px solid #eee">
+      <strong>Date:</strong> ${order.date}<br>
+      <strong>User:</strong> ${order.user}<br>
+      <strong>Booking:</strong> ${order.items}<br>
+      <strong>Total:</strong> $${order.total}<br>
+      <strong>Status:</strong> ${order.status}
+    </li>`;
+  }
+  html += '</ul>';
+  bnbOrdersList.innerHTML = html;
+}
+window.addEventListener('DOMContentLoaded', renderBnbOrders);
+</script>
+
+  <div class="panel" style="margin:20px 0;padding:20px">
+    <h2>Available Products</h2>
+    
+    <div class="product">
+      <div class="product-name">Raw Honey - 12 oz</div>
+      <div class="product-price">$12.00</div>
+      <p>Premium raw honey harvested from our hives. Rich, smooth flavor with natural enzymes.</p>
+      <div class="product-qty">
+        <label>Qty:</label>
+        <input type="number" class="qty-input" data-product="honey-12oz" data-price="12.00" min="1" value="1">
+        <button class="btn-add" data-product="honey-12oz" data-price="12.00">Add to Cart</button>
+      </div>
+    </div>
+
+    <div class="product">
+      <div class="product-name">Raw Honey - 32 oz</div>
+      <div class="product-price">$28.00</div>
+      <p>Large jar of premium raw honey. Perfect for families or honey enthusiasts.</p>
+      <div class="product-qty">
+        <label>Qty:</label>
+        <input type="number" class="qty-input" data-product="honey-32oz" data-price="28.00" min="1" value="1">
+        <button class="btn-add" data-product="honey-32oz" data-price="28.00">Add to Cart</button>
+      </div>
+    </div>
+
+    <div class="product">
+      <div class="product-name">Microgreens Mix - 4 oz</div>
+      <div class="product-price">$8.00</div>
+      <p>Nutrient-dense microgreens blend. Fresh, locally grown. Perfect for salads and smoothies.</p>
+      <div class="product-qty">
+        <label>Qty:</label>
+        <input type="number" class="qty-input" data-product="microgreens-4oz" data-price="8.00" min="1" value="1">
+        <button class="btn-add" data-product="microgreens-4oz" data-price="8.00">Add to Cart</button>
+      </div>
+    </main>
+
+    <script>
+    // Simple cart state
+    const cart = { count: 0, total: 0 };
+
+    function showCartSidebar() {
+      document.getElementById('cartSidebar').classList.add('active');
+    }
+    function updateCartSidebar() {
+      document.getElementById('cartCount').textContent = cart.count;
+      document.getElementById('cartTotal').textContent = cart.total.toFixed(2);
+      showCartSidebar();
+    }
+    function showCartPopup() {
+      const popup = document.getElementById('cartPopup');
+      popup.classList.add('show');
+      setTimeout(() => popup.classList.remove('show'), 1200);
+    }
+
+    // Add event listeners to all add-to-cart buttons
+    document.querySelectorAll('.btn-add').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const product = this.getAttribute('data-product');
+        const price = parseFloat(this.getAttribute('data-price'));
+        const qtyInput = this.parentElement.querySelector('.qty-input');
+        const qty = parseInt(qtyInput.value, 10) || 1;
+        cart.count += qty;
+        cart.total += price * qty;
+        updateCartSidebar();
+        showCartPopup();
+      });
+    });
+    </script>
+    </div>
+
+    <div class="product">
+      <div class="product-name">Bed & Breakfast Package</div>
+      <div class="product-price" id="bnbPrice">$99.00</div>
+      <p>One night stay with homemade breakfast featuring our honey and microgreens.<br>
+      <strong>Deer Season Special:</strong> 50% off during deer season dates!<br>
+      <span style="color:#04AA6D">Select a date to see price and availability.</span></p>
+      <div class="product-qty" style="flex-direction:column;align-items:flex-start;gap:10px">
+        <label for="bnbDate">Choose your stay date:</label>
+        <input type="date" id="bnbDate" min="2025-09-27" max="2026-02-01" style="margin-bottom:6px">
+        <label for="bnbGuests" style="margin-top:6px">Number of guests:</label>
+        <select id="bnbGuests" style="margin-bottom:6px">
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+        </select>
+        <label for="bnbNights" style="margin-top:6px">Number of nights:</label>
+        <select id="bnbNights" style="margin-bottom:6px">
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+          <option value="6">6</option>
+          <option value="7">7</option>
+        </select>
+        <div style="font-size:12px;color:#04AA6D;margin-bottom:4px">
+          <span style="font-weight:bold">Deer Season 50% Off:</span> Sept 27, 2025 – Feb 1, 2026
+        </div>
+        <div id="bnbAvailability" style="margin-bottom:6px;color:#222;font-size:15px"></div>
+        <div id="bnbBookingsList" style="font-size:13px;color:#888;margin-bottom:4px"></div>
+        <div style="font-size:13px;color:#666;margin-bottom:4px">Max slots allotted per night: <strong>4</strong></div>
+        <button class="btn-add" id="bnbAddBtn" style="margin-top:8px;width:100%">Book Now</button>
+      </div>
+    </div>
+  <script>
+  // --- Bed & Breakfast Package Logic for Orders Page ---
+  const BNB_FULL_PRICE = 99.00;
+  const BNB_DEER_PRICE = 49.50;
+  const BNB_MAX = 4;
+  const BNB_DEER_START = new Date('2025-09-27');
+  const BNB_DEER_END = new Date('2026-02-01');
+  function isDeerSeason(date) {
+    return date >= BNB_DEER_START && date <= BNB_DEER_END;
+  }
+  function updateBnbUI() {
+    const dateInput = document.getElementById('bnbDate');
+    const guestsInput = document.getElementById('bnbGuests');
+    const nightsInput = document.getElementById('bnbNights');
+    const priceEl = document.getElementById('bnbAvailability');
+    const bookingsListEl = document.getElementById('bnbBookingsList');
+    const dateStr = dateInput.value;
+    const guests = parseInt(guestsInput.value, 10) || 1;
+    const nights = parseInt(nightsInput.value, 10) || 1;
+    let bnbBookings = JSON.parse(localStorage.getItem('bnbBookings') || '{}');
+    if (!dateStr) {
+      priceEl.textContent = '';
+      bookingsListEl.textContent = '';
+      return;
+    }
+    const dateObj = new Date(dateStr);
+    const isDeer = isDeerSeason(dateObj);
+    const pricePerNight = isDeer ? BNB_DEER_PRICE : BNB_FULL_PRICE;
+    const totalPrice = pricePerNight * guests * nights;
+    // Check all nights for slot availability
+    let allAvailable = true;
+    let minAvailable = BNB_MAX;
+    let bookedSummary = [];
+    for (let i = 0; i < nights; i++) {
+      const d = new Date(dateObj);
+      d.setDate(d.getDate() + i);
+      const dStr = d.toISOString().slice(0, 10);
+      const booked = bnbBookings[dStr] || 0;
+      const available = BNB_MAX - booked;
+      minAvailable = Math.min(minAvailable, available);
+      bookedSummary.push(`${dStr}: ${booked} booked`);
+      if (available < guests) allAvailable = false;
+    }
+    priceEl.textContent = allAvailable ? `Total: $${totalPrice.toFixed(2)} (${isDeer ? 'Deer Season!' : 'Regular'})` : 'Not enough slots for selected guests/nights';
+    bookingsListEl.textContent = bookedSummary.join(', ');
+  }
+  document.getElementById('bnbDate').addEventListener('input', updateBnbUI);
+  document.getElementById('bnbGuests').addEventListener('change', updateBnbUI);
+  document.getElementById('bnbNights').addEventListener('change', updateBnbUI);
+  window.addEventListener('DOMContentLoaded', updateBnbUI);
+
+  document.getElementById('bnbAddBtn').addEventListener('click', function() {
+    const dateInput = document.getElementById('bnbDate');
+    const guestsInput = document.getElementById('bnbGuests');
+    const nightsInput = document.getElementById('bnbNights');
+    const dateStr = dateInput.value;
+    const guests = parseInt(guestsInput.value, 10) || 1;
+    const nights = parseInt(nightsInput.value, 10) || 1;
+    if (!dateStr) return;
+    const dateObj = new Date(dateStr);
+    const isDeer = isDeerSeason(dateObj);
+    const pricePerNight = isDeer ? BNB_DEER_PRICE : BNB_FULL_PRICE;
+    const totalPrice = pricePerNight * guests * nights;
+    // Load bookings
+    let bnbBookings = JSON.parse(localStorage.getItem('bnbBookings') || '{}');
+    // Check all nights for slot availability
+    for (let i = 0; i < nights; i++) {
+      const d = new Date(dateObj);
+      d.setDate(d.getDate() + i);
+      const dStr = d.toISOString().slice(0, 10);
+      const booked = bnbBookings[dStr] || 0;
+      if (booked + guests > BNB_MAX) {
+        alert('Sorry, not enough slots for one or more nights.');
+        return;
+      }
+    }
+    // Require login to proceed
+    const isLoggedIn = window.localStorage.getItem('userLoggedIn') === 'true';
+    if (isLoggedIn) {
+      // Add booking for all nights
+      for (let i = 0; i < nights; i++) {
+        const d = new Date(dateObj);
+        d.setDate(d.getDate() + i);
+        const dStr = d.toISOString().slice(0, 10);
+        bnbBookings[dStr] = (bnbBookings[dStr] || 0) + guests;
+      }
+      localStorage.setItem('bnbBookings', JSON.stringify(bnbBookings));
+      // Add to cart (overwrite any previous BnB booking for simplicity)
+      let cart = JSON.parse(localStorage.getItem('cart') || '{}');
+      cart['bnb-package'] = {
+        name: `Bed & Breakfast (${dateStr}, ${guests} guest${guests>1?'s':''}, ${nights} night${nights>1?'s':''}${isDeer?' - 50% off!':''})`,
+        price: totalPrice,
+        qty: 1
+      };
+      localStorage.setItem('cart', JSON.stringify(cart));
+      window.location.href = 'testnavbarcheckout.html';
+    } else {
+      // Save pending BnB booking details to localStorage
+      localStorage.setItem('pendingBnbBooking', JSON.stringify({dateStr, guests, nights, isDeer, pricePerNight, totalPrice}));
+      document.getElementById('loginModal').classList.add('open');
+      document.getElementById('loginModal').setAttribute('aria-hidden', 'false');
+    }
+  });
+  </script>
+  </div>
+
+  <!-- Cart section at bottom removed. -->
+</main>
+
+  <!-- Signup modal -->
+  <div id="signupModal" class="modal" aria-hidden="true">
+    <div class="panel">
+      <h3>Create account</h3>
+      <form id="signupForm">
+        <label>Name (optional)</label>
+        <input name="name" type="text" placeholder="Full name">
+        <label for="signupEmail">Email</label>
+        <input id="signupEmail" name="email" type="email" placeholder="you@example.com" required>
+        <small id="signupEmailFeedback" style="color:#a00;font-size:12px;display:block;margin-top:4px" aria-live="polite"></small>
+        <label for="signupPassword">Password</label>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input id="signupPassword" name="password" type="password" placeholder="Choose a password" required style="flex:1">
+          <button type="button" class="toggle-pw" data-target="signupPassword">Show</button>
+        </div>
+        <label for="signupShipping">Shipping Address</label>
+        <input id="signupShipping" name="shipping" type="text" placeholder="Shipping address" required>
+        <label for="signupBilling">Billing Address</label>
+        <input id="signupBilling" name="billing" type="text" placeholder="Billing address" required>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <small id="signupStrength" aria-live="polite">Too short</small>
+          <small style="color:#666;font-size:12px">Min 8 chars</small>
+        </div>
+        <div class="msg" id="signupMsg"></div>
+        <div style="display:flex;gap:8px;margin-top:8px;justify-content:flex-end">
+          <button type="submit" class="small">Create</button>
+        </div>
+        <div style="margin-top:8px;text-align:right">
+          <button type="button" class="modal-close">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Login modal -->
+  <div id="loginModal" class="modal" aria-hidden="true">
+    <div class="panel">
+      <h3>Sign in</h3>
+      <form id="loginForm" onsubmit="return false;">
+        <label for="loginEmail">Email</label>
+        <input id="loginEmail" name="email" type="email" placeholder="you@example.com" required>
+        <label for="loginPassword">Password</label>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input id="loginPassword" name="password" type="password" placeholder="Password" required style="flex:1">
+          <button type="button" class="toggle-pw" data-target="loginPassword">Show</button>
+        </div>
+        <label for="loginShipping">Shipping Address</label>
+        <input id="loginShipping" name="shipping" type="text" placeholder="Shipping address">
+        <label for="loginBilling">Billing Address</label>
+        <input id="loginBilling" name="billing" type="text" placeholder="Billing address">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <small id="loginStrength" aria-live="polite">Too short</small>
+        </div>
+        <div class="msg" id="loginMsg"></div>
+        <div style="display:flex;gap:8px;margin-top:8px;justify-content:flex-end;flex-direction:row">
+          <button type="button" class="small" onclick="closeLoginModal()">Cancel</button>
+          <button type="submit" class="small">Sign in</button>
+        <script>
+        function continueAsGuest() {
+          closeLoginModal();
+          // Optionally, set a guest flag or proceed to checkout
+          window.location.href = 'testnavbarcheckout.html';
+        }
+        </script>
+        </body>
+        <script>
+        function continueAsGuest() {
+          closeLoginModal();
+          // Optionally, set a guest flag or proceed to checkout
+          window.location.href = 'testnavbarcheckout.html';
+        }
+        </script>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div style="margin-top:18px;text-align:center">
+    <button id="btnLogout" class="small" style="display:none">Logout</button>
+  </div>
+
+</body>
+<script>
+// Modal open/close logic
+document.getElementById('openLogin').onclick = function() {
+  document.getElementById('loginModal').classList.add('open');
+  document.getElementById('loginModal').setAttribute('aria-hidden', 'false');
+};
+document.getElementById('openSignup').onclick = function() {
+  document.getElementById('signupModal').classList.add('open');
+  document.getElementById('signupModal').setAttribute('aria-hidden', 'false');
+};
+
+// Modal close logic
+document.querySelectorAll('.modal-close').forEach(btn => {
+  btn.onclick = function() {
+    btn.closest('.modal').classList.remove('open');
+    btn.closest('.modal').setAttribute('aria-hidden', 'true');
+  };
+});
+
+// Login form submit: close modal and process order
+document.getElementById('loginForm').onsubmit = function(e) {
+  e.preventDefault();
+  // ...existing code for authentication...
+  closeLoginModal();
+  // After login, check for pending BnB booking
+  const pending = localStorage.getItem('pendingBnbBooking');
+  if (pending) {
+    const {dateStr, guests, nights, isDeer, pricePerNight, totalPrice} = JSON.parse(pending);
+    let bnbBookings = JSON.parse(localStorage.getItem('bnbBookings') || '{}');
+    const dateObj = new Date(dateStr);
+    // Check all nights for slot availability again
+    let canBook = true;
+    for (let i = 0; i < nights; i++) {
+      const d = new Date(dateObj);
+      d.setDate(d.getDate() + i);
+      const dStr = d.toISOString().slice(0, 10);
+      const booked = bnbBookings[dStr] || 0;
+      if (booked + guests > 4) {
+        canBook = false;
+        break;
+      }
+    }
+    if (canBook) {
+      for (let i = 0; i < nights; i++) {
+        const d = new Date(dateObj);
+        d.setDate(d.getDate() + i);
+        const dStr = d.toISOString().slice(0, 10);
+        bnbBookings[dStr] = (bnbBookings[dStr] || 0) + guests;
+      }
+      localStorage.setItem('bnbBookings', JSON.stringify(bnbBookings));
+      let cart = JSON.parse(localStorage.getItem('cart') || '{}');
+      cart['bnb-package'] = {
+        name: `Bed & Breakfast (${dateStr}, ${guests} guest${guests>1?'s':''}, ${nights} night${nights>1?'s':''}${isDeer?' - 50% off!':''})`,
+        price: totalPrice,
+        qty: 1
+      };
+      localStorage.setItem('cart', JSON.stringify(cart));
+      localStorage.removeItem('pendingBnbBooking');
+      window.location.href = 'testnavbarcheckout.html';
+      return false;
+    } else {
+      alert('Sorry, not enough slots for one or more nights.');
+      localStorage.removeItem('pendingBnbBooking');
+      return false;
+    }
+  }
+  // ...existing code for normal login flow...
+  // Redirect to account page after login
+  window.location.href = 'testnavbaraccount.html';
+  return false;
+};
+
+// User registration and login logic (localStorage demo)
+function getUsers() {
+  return JSON.parse(localStorage.getItem('users') || '[]');
+}
+function setUsers(users) {
+  localStorage.setItem('users', JSON.stringify(users));
+}
+function setCurrentUser(user) {
+  localStorage.setItem('currentUser', JSON.stringify(user));
+  localStorage.setItem('userLoggedIn', 'true');
+}
+function getCurrentUser() {
+  return JSON.parse(localStorage.getItem('currentUser') || 'null');
+}
+function logout() {
+  localStorage.removeItem('currentUser');
+  localStorage.setItem('userLoggedIn', 'false');
+  updateAuthUI();
+}
+function updateAuthUI() {
+  const user = getCurrentUser();
+  document.getElementById('btnLogout').style.display = user ? '' : 'none';
+  document.getElementById('openLogin').style.display = user ? 'none' : '';
+  document.getElementById('openSignup').style.display = user ? 'none' : '';
+  const userInfo = document.getElementById('userInfo');
+  if (userInfo) userInfo.textContent = user ? user.email : '';
+}
+document.getElementById('btnLogout').onclick = logout;
+
+// Sign up form
+document.getElementById('signupForm').onsubmit = function(e) {
+  e.preventDefault();
+  const email = document.getElementById('signupEmail').value.trim();
+  const password = document.getElementById('signupPassword').value;
+  const shipping = document.getElementById('signupShipping').value.trim();
+  const billing = document.getElementById('signupBilling').value.trim();
+  if (!email || !password || !shipping || !billing) return;
+  let users = getUsers();
+  if (users.find(u => u.email === email)) {
+    document.getElementById('signupEmailFeedback').textContent = 'Email already registered.';
+    return;
+  }
+  users.push({ email, password, shipping, billing });
+  setUsers(users);
+  setCurrentUser({ email, shipping, billing });
+  document.getElementById('signupModal').classList.remove('open');
+  document.getElementById('signupModal').setAttribute('aria-hidden', 'true');
+  updateAuthUI();
+  // Redirect to account page after signup
+  window.location.href = 'testnavbaraccount.html';
+};
+
+// Login form
+document.getElementById('loginForm').onsubmit = function(e) {
+  e.preventDefault();
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const shipping = document.getElementById('loginShipping').value.trim();
+  const billing = document.getElementById('loginBilling').value.trim();
+  let users = getUsers();
+  const user = users.find(u => u.email === email && u.password === password);
+  const bookingsListEl = document.getElementById('bnbBookingsList');
+  if (!dateStr) {
+    priceEl.textContent = '$99.00';
+    availEl.textContent = '';
+    bookingsListEl.textContent = '';
+    addBtn.disabled = true;
+    addBtn.setAttribute('data-price', BNB_FULL_PRICE.toFixed(2));
+    return;
+  }
+  const dateObj = new Date(dateStr);
+  const isDeer = isDeerSeason(dateObj);
+  const price = isDeer ? BNB_DEER_PRICE : BNB_FULL_PRICE;
+  priceEl.textContent = isDeer ? '$49.50 (Deer Season!)' : '$99.00';
+  const booked = bookings[dateStr] || 0;
+  const available = BNB_MAX - booked;
+  availEl.textContent = available > 0 ? `${available} of ${BNB_MAX} slots available` : 'Sold Out';
+  addBtn.disabled = available <= 0;
+  addBtn.setAttribute('data-price', price.toFixed(2));
+  // Show current bookings for this date
+  if (booked > 0) {
+    bookingsListEl.textContent = `Currently booked: ${booked} guest${booked > 1 ? 's' : ''} for this night.`;
+  } else {
+    bookingsListEl.textContent = 'No bookings yet for this night.';
+  }
+window.addEventListener('DOMContentLoaded', updateAuthUI);
+</script>
+<script>
+let cart = JSON.parse(localStorage.getItem('cart')) || {};
+
+function addToCart(btn) {
+  const input = btn.previousElementSibling;
+  const productId = input.dataset.product;
+  const price = parseFloat(input.dataset.price);
+  const qty = parseInt(input.value);
+  
+  if (!cart[productId]) {
+    cart[productId] = {name: productId, price: price, qty: 0};
+  }
+  cart[productId].qty += qty;
+  localStorage.setItem('cart', JSON.stringify(cart));
+  updateCart();
+  input.value = 1;
+}
+
+function removeFromCart(productId) {
+  delete cart[productId];
+  localStorage.setItem('cart', JSON.stringify(cart));
+  updateCart();
+}
+
+function updateCart() {
+  const cartItems = document.getElementById('cartItems');
+  const cartEmpty = document.getElementById('cartEmpty');
+  const cartTotal = document.getElementById('cartTotal');
+  const checkoutBtn = document.getElementById('checkoutBtn');
+  
+  let total = 0;
+let html = '';
+  
+  for (const [id, item] of Object.entries(cart)) {
+    const itemTotal = item.price * item.qty;
+    total += itemTotal;
+    html += `
+      <div class="cart-item">
+        <span class="cart-item-name">${item.name}</span>
+        <span>${item.qty} × $${item.price.toFixed(2)} = <span class="cart-item-price">$${itemTotal.toFixed(2)}</span></span>
+        <button class="btn-remove" onclick="removeFromCart('${id}')">Remove</button>
+      </div>
+    `;
+  }
+  
+  cartItems.innerHTML = html;
+  cartEmpty.style.display = Object.keys(cart).length === 0 ? 'block' : 'none';
+  cartTotal.textContent = total.toFixed(2);
+  checkoutBtn.disabled = total === 0;
+}
+
+function checkout() {
+  try {
+    console.log('Checkout started...');
+    const total = Object.values(cart).reduce((sum, item) => sum + (item.price * item.qty), 0);
+    console.log('Total calculated:', total);
+    
+    if (total === 0) { 
+      alert('Cart is empty!'); 
+      return; 
+    }
+    
+    const items = Object.values(cart).map(item => `${item.qty}x ${item.name}`).join(', ');
+    console.log('Items:', items);
+    
+    // Save order to history FIRST (before redirect)
+    const orders = JSON.parse(localStorage.getItem('orders')) || [];
+    const user = getCurrentUser();
+    console.log('Current user:', user);
+    
+    orders.push({
+      date: new Date().toLocaleString(),
+      user: user ? user.email : 'Guest',
+      items: items,
+      total: total.toFixed(2),
+      status: 'Pending Payment'
+    });
+    localStorage.setItem('orders', JSON.stringify(orders));
+    console.log('Order saved to localStorage');
+    
+    // Clear cart
+    cart = {};
+    localStorage.setItem('cart', JSON.stringify(cart));
+    updateCart();
+    console.log('Cart cleared');
+    
+    // Show payment instructions
+    const message = `Order Total: $${total.toFixed(2)}\n\nItems:\n${items}\n\n📱 Send payment to:\nCashApp: $GroveFarms2025\nAmount: $${total.toFixed(2)}\n\nYour order has been saved. Please send payment via CashApp and include your email for confirmation.`;
+    alert(message);
+    console.log('Checkout completed successfully');
+  } catch (error) {
+    console.error('Checkout error:', error);
+    alert('Error processing checkout: ' + error.message);
+  }
+}
+
+window.addEventListener('DOMContentLoaded', updateCart);
+</script>
+<footer style="text-align:center;padding:20px;color:#666">Copyright 2025 Grove Homestead</footer>
+</html>
+<script>
+// --- Bed & Breakfast Package Logic ---
+const BNB_FULL_PRICE = 99.00;
+const BNB_DEER_PRICE = 49.50;
+const BNB_MAX = 4;
+const BNB_DEER_START = new Date('2025-09-27');
+const BNB_DEER_END = new Date('2026-02-01');
+let bnbBookings = JSON.parse(localStorage.getItem('bnbBookings') || '{}');
+
+function isDeerSeason(date) {
+  return date >= BNB_DEER_START && date <= BNB_DEER_END;
+}
+
+function updateBnbUI() {
+  const dateInput = document.getElementById('bnbDate');
+  const guestsInput = document.getElementById('bnbGuests');
+  const nightsInput = document.getElementById('bnbNights');
+  const priceEl = document.getElementById('bnbPrice');
+  const availEl = document.getElementById('bnbAvailability');
+  const addBtn = document.getElementById('bnbAddBtn');
+  const checkoutBtn = document.getElementById('bnbCheckoutBtn');
+  const bookingsListEl = document.getElementById('bnbBookingsList');
+  const dateStr = dateInput.value;
+  const guests = parseInt(guestsInput.value, 10) || 1;
+  const nights = parseInt(nightsInput.value, 10) || 1;
+  if (!dateStr) {
+    priceEl.textContent = '$99.00';
+    availEl.textContent = '';
+    bookingsListEl.textContent = '';
+    addBtn.disabled = true;
+    checkoutBtn.disabled = true;
+    addBtn.setAttribute('data-price', BNB_FULL_PRICE.toFixed(2));
+    return;
+  }
+  const dateObj = new Date(dateStr);
+  const isDeer = isDeerSeason(dateObj);
+  const pricePerNight = isDeer ? BNB_DEER_PRICE : BNB_FULL_PRICE;
+  const totalPrice = pricePerNight * guests * nights;
+  priceEl.textContent = isDeer ? `$${totalPrice.toFixed(2)} (Deer Season!)` : `$${totalPrice.toFixed(2)}`;
+  // Check all nights for slot availability
+  let allAvailable = true;
+  let minAvailable = BNB_MAX;
+  let bookedSummary = [];
+  for (let i = 0; i < nights; i++) {
+    const d = new Date(dateObj);
+    d.setDate(d.getDate() + i);
+    const dStr = d.toISOString().slice(0, 10);
+    const booked = bnbBookings[dStr] || 0;
+    const available = BNB_MAX - booked;
+    minAvailable = Math.min(minAvailable, available);
+    bookedSummary.push(`${dStr}: ${booked} booked`);
+    if (available < guests) allAvailable = false;
+  }
+  availEl.textContent = allAvailable ? `${minAvailable} of ${BNB_MAX} slots available each night` : 'Not enough slots for selected guests/nights';
+  addBtn.disabled = !allAvailable;
+  checkoutBtn.disabled = !allAvailable;
+  addBtn.setAttribute('data-price', totalPrice.toFixed(2));
+  // Show current bookings for this date range
+  bookingsListEl.textContent = bookedSummary.join(', ');
+}
+
+// Disable unavailable dates in the date picker
+function disableUnavailableBnbDates() {
+  const dateInput = document.getElementById('bnbDate');
+  if (!dateInput) return;
+  const bnbBookings = JSON.parse(localStorage.getItem('bnbBookings') || '{}');
+  const maxGuests = 4;
+  // Build a list of unavailable dates (fully booked)
+  let unavailable = [];
+  const minDate = new Date(dateInput.min);
+  const maxDate = new Date(dateInput.max);
+  for (let d = new Date(minDate); d <= maxDate; d.setDate(d.getDate() + 1)) {
+    const dStr = d.toISOString().slice(0, 10);
+    if ((bnbBookings[dStr] || 0) >= maxGuests) {
+      unavailable.push(dStr);
+    }
+  }
+  // Remove previously added custom disables
+  dateInput.querySelectorAll('option[data-unavailable]').forEach(opt => opt.remove());
+  // If using a native date input, show a warning for unavailable dates
+  dateInput.addEventListener('input', function() {
+    if (unavailable.includes(dateInput.value)) {
+      alert('This date is fully booked. Please select another date.');
+      dateInput.value = '';
+    }
+  });
+}
+document.getElementById('bnbDate').addEventListener('input', updateBnbUI);
+window.addEventListener('DOMContentLoaded', function() {
+  updateBnbUI();
+  disableUnavailableBnbDates();
+});
+</script>
